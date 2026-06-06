@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WePlay Elite Coin Terminal</title>
+    <style>
+        :root {
+            --bg-deep: #050508;
+            --bg-card: #0d1117;
+            --neon-gold: #ffcc00;
+            --cyber-green: #00ff66;
+            --matrix-glow: rgba(0, 255, 102, 0.15);
+            --gold-glow: rgba(255, 204, 0, 0.2);
+            --text-light: #f0f4f8;
+            --text-dim: #6c7a89;
+            --error-red: #ff3333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- SCREEN 1: WELCOME GATEWAY --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #0a110d 0%, #020403 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), transform 0.8s ease;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .matrix-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,255,102,0.03) 50%, rgba(0,0,0,0) 100%);
+            pointer-events: none;
+            animation: scanline 6s linear infinite;
+        }
+
+        .welcome-badge {
+            border: 1px solid var(--cyber-green);
+            background: rgba(0, 255, 102, 0.05);
+            color: var(--cyber-green);
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 15px var(--matrix-glow);
+            animation: pulse 2s infinite;
+        }
+
+        .welcome-title {
+            font-size: 2.8rem;
+            color: #fff;
+            font-weight: 800;
+            max-width: 800px;
+            line-height: 1.2;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .welcome-title span {
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px var(--gold-glow);
+        }
+
+        .verified-tag {
+            color: var(--cyber-green);
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            margin-bottom: 50px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .verified-tag::before, .verified-tag::after {
+            content: '•';
+            animation: blink 1s infinite;
+        }
+
+        .start-btn {
+            background: transparent;
+            color: var(--cyber-green);
+            border: 2px solid var(--cyber-green);
+            padding: 18px 45px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px var(--matrix-glow);
+        }
+
+        .start-btn:hover {
+            background: var(--cyber-green);
+            color: #000;
+            box-shadow: 0 0 40px var(--cyber-green);
+            transform: scale(1.05);
+        }
+
+        /* --- SCREEN 2: MAIN TERMINAL INTERFACE --- */
+        #shop-screen {
+            display: none; 
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.6rem;
+            color: var(--neon-gold);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.3);
+        }
+
+        header p {
+            color: var(--text-dim);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .helpline {
+            background: rgba(255, 204, 0, 0.07);
+            border: 1px solid var(--neon-gold);
+            padding: 12px 28px;
+            border-radius: 4px;
+            display: inline-block;
+            font-weight: bold;
+            color: var(--neon-gold);
+            margin-top: 20px;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.1);
+        }
+
+        /* Products Wireframe Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid #1f2937;
+            border-radius: 8px;
+            padding: 30px 20px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: transparent;
+            transition: background 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-gold);
+            box-shadow: 0 10px 30px rgba(255, 204, 0, 0.1);
+        }
+
+        .product-card:hover::before {
+            background: var(--neon-gold);
+        }
+
+        .coin-asset {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            filter: drop-shadow(0 0 10px rgba(255,204,0,0.2));
+        }
+
+        .product-card h3 {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .price-tag {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--cyber-green);
+            margin-bottom: 25px;
+        }
+
+        .select-btn {
+            background: transparent;
+            color: var(--neon-gold);
+            border: 1px solid var(--neon-gold);
+            padding: 12px 0;
+            width: 100%;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .select-btn:hover {
+            background: var(--neon-gold);
+            color: #000;
+        }
+
+        /* Split Control Terminal */
+        .processing-terminal {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            background: #090d13;
+            padding: 45px;
+            border-radius: 12px;
+            border: 1px solid #1f2937;
+        }
+
+        @media (max-width: 850px) {
+            .processing-terminal {
+                grid-template-columns: 1fr;
+                padding: 25px;
+            }
+        }
+
+        .payment-gateway-box {
+            background: rgba(0, 255, 102, 0.02);
+            border: 1px dashed var(--cyber-green);
+            padding: 30px;
+            border-radius: 6px;
+        }
+
+        .payment-gateway-box h2 {
+            color: var(--cyber-green);
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        .secure-details p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed rgba(0, 255, 102, 0.15);
+            color: var(--text-dim);
+        }
+
+        .secure-details p span {
+            color: #fff;
+            font-weight: bold;
+            float: right;
+        }
+
+        /* Dynamic Form Control */
+        .input-block {
+            margin-bottom: 22px;
+        }
+
+        .input-block label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-block input {
+            width: 100%;
+            padding: 14px;
+            background: #121820;
+            border: 1px solid #2d3748;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-block input:focus {
+            outline: none;
+            border-color: var(--cyber-green);
+        }
+
+        .id-flex-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .setting-btn {
+            background: #121820;
+            border: 1px solid var(--text-dim);
+            color: var(--text-dim);
+            padding: 0 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .setting-btn:hover {
+            color: var(--cyber-green);
+            border-color: var(--cyber-green);
+            box-shadow: 0 0 10px var(--matrix-glow);
+        }
+
+        .resolved-name-badge {
+            display: none;
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: var(--cyber-green);
+            padding: 4px 8px;
+            background: rgba(0, 255, 102, 0.05);
+            border-left: 2px solid var(--cyber-green);
+        }
+
+        .promo-flex {
+            display: flex;
+            gap: 10px;
+        }
+
+        .apply-btn {
+            background: #121820;
+            color: var(--neon-gold);
+            border: 1px solid var(--neon-gold);
+            padding: 0 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .apply-btn:hover {
+            background: var(--neon-gold);
+            color: #000;
+        }
+
+        .status-msg {
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: block;
+        }
+        .msg-pass { color: var(--cyber-green); }
+        .msg-fail { color: var(--error-red); }
+
+        .execute-btn {
+            background: var(--cyber-green);
+            color: #000;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 0 15px var(--matrix-glow);
+            transition: all 0.2s;
+        }
+
+        .execute-btn:hover {
+            background: #00cc52;
+            box-shadow: 0 0 25px var(--cyber-green);
+        }
+
+        /* --- SCREEN 3: ORDER SUCCESS MODAL OVERLAY --- */
+        #success-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 5, 8, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            text-align: center;
+            padding: 20px;
+            display: none; 
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .success-box {
+            background: var(--bg-card);
+            border: 2px solid var(--cyber-green);
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 0 40px rgba(0, 255, 102, 0.15);
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: var(--cyber-green);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .success-box h2 {
+            font-size: 2.2rem;
+            color: var(--cyber-green);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .success-box p {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .success-helpline {
+            background: rgba(0, 255, 102, 0.05);
+            border: 1px solid var(--cyber-green);
+            padding: 15px;
+            border-radius: 6px;
+            color: var(--cyber-green);
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--text-dim);
+            padding: 10px 25px;
+            cursor: pointer;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            color: #fff;
+            border-color: #fff;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            padding: 40px 0 20px 0;
+            margin-top: 60px;
+            border-top: 1px solid #1f2937;
+            letter-spacing: 1px;
+        }
+
+        /* --- ANIMATIONS TIMELINE --- */
+        @keyframes scanline {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; box-shadow: 0 0 10px var(--matrix-glow); }
+            50% { opacity: 1; box-shadow: 0 0 25px var(--cyber-green); }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="welcome-screen">
+    <div class="matrix-bg"></div>
+    <div class="welcome-badge">Secure Network Connection Established</div>
+    <h1 class="welcome-title">Welcome To We Play Carding<br><span>Gold Coin Purchasing Software</span></h1>
+    <div class="verified-tag">Verified By Dark Web Private Nodes</div>
+    <button class="start-btn" onclick="initializeTerminal()">Get Started</button>
+</div>
+
+<div id="shop-screen" class="container">
+    <header>
+        <h1>We Play Coin Shop</h1>
+        <p>Decentralized Exploits • Real-Time Core Liquidation</p>
+        <div class="helpline">⚡ WhatsApp System Support: 03483271228</div>
+    </header>
+
+    <main class="products-grid">
+        <div class="product-card">
+            <span class="coin-asset">🪙</span>
+            <h3>10K Coins</h3>
+            <div class="price-tag">Rs. 1,000</div>
+            <button class="select-btn" onclick="bindOffer('10K Coins', 1000)">Select Unit</button>
+        </div>
+
+        <div class="product-card">
+            <span class="coin-asset">🪙</span>
+            <h3>20K Coins</h3>
+            <div class="price-tag">Rs. 1,800</div>
+            <button class="select-btn" onclick="bindOffer('20K Coins', 1800)">Select Unit</button>
+        </div>
+
+        <div class="product-card">
+            <span class="coin-asset">💎</span>
+            <h3>30K Coins</h3>
+            <div class="price-tag">Rs. 2,400</div>
+            <button class="select-btn" onclick="bindOffer('30K Coins', 2400)">Select Unit</button>
+        </div>
+
+        <div class="product-card">
+            <span class="coin-asset">💎</span>
+            <h3>40K Coins</h3>
+            <div class="price-tag">Rs. 3,200</div>
+            <button class="select-btn" onclick="bindOffer('40K Coins', 3200)">Select Unit</button>
+        </div>
+
+        <div class="product-card">
+            <span class="coin-asset">👑</span>
+            <h3>50K Coins</h3>
+            <div class="price-tag">Rs. 3,800</div>
+            <button class="select-btn" onclick="bindOffer('50K Coins', 3800)">Select Unit</button>
+        </div>
+
+        <div class="product-card">
+            <span class="coin-asset">👑</span>
+            <h3>100K Coins</h3>
+            <div class="price-tag">Rs. 7,000</div>
+            <button class="select-btn" onclick="bindOffer('100K Coins', 7000)">Select Unit</button>
+        </div>
+    </main>
+
+    <section class="processing-terminal">
+        <div class="payment-gateway-box">
+            <h2>EasyPaisa Escrow Info</h2>
+            <div class="secure-details">
+                <p>Transfer Target: <span>EasyPaisa</span></p>
+                <p>Proxy Account No: <span>03483271228</span></p>
+                <p>Account Title: <span>Abdur Rauf</span></p>
+            </div>
+            <div style="margin-top: 30px; font-size: 0.8rem; color: var(--text-dim); line-height: 1.5;">
+                <p style="color: var(--cyber-green); margin-bottom: 5px;">[!] TESTING VOUCHERS VALIDATED:</p>
+                <p>• <span style="color:var(--neon-gold)">WELCOME10</span> → 10% Off Systemic Discount</p>
+                <p>• <span style="color:var(--neon-gold)">DARK500</span> → Rs. 500 Direct Deduct</p>
+            </div>
+        </div>
+
+        <div>
+            <form id="terminalForm" onsubmit="processOrder(event)">
+                <div class="input-block">
+                    <label>Target WePlay ID</label>
+                    <div class="id-flex-wrapper">
+                        <input type="text" id="targetId" placeholder="Enter Destination Account ID" required>
+                        <button type="button" class="setting-btn" title="Configure Profile Name" onclick="openProfileConfig()">⚙</button>
+                    </div>
+                    <div id="resolvedNameBadge" class="resolved-name-badge">Account User: <span id="displayNameText"></span></div>
+                </div>
+
+                <div class="input-block">
+                    <label>Active Allocation Bundle</label>
+                    <input type="text" id="allocatedPack" readonly placeholder="Pick a package from above">
+                </div>
+
+                <div class="input-block">
+                    <label>Discount Hash Code</label>
+                    <div class="promo-flex">
+                        <input type="text" id="voucherCode" placeholder="Enter code">
+                        <button type="button" class="apply-btn" onclick="parseVoucher()">Apply</button>
+                    </div>
+                    <span id="voucherFeedback" class="status-msg"></span>
+                </div>
+
+                <div class="input-block">
+                    <label>Required Clearing Fee (PKR)</label>
+                    <input type="text" id="netFee" readonly placeholder="Rs. 0">
+                </div>
+
+                <div class="input-block">
+                    <label>EasyPaisa Receipt TRX ID</label>
+                    <input type="text" id="transactionId" placeholder="Enter 11-digit Transaction Reference" required>
+                </div>
+
+                <button type="submit" class="execute-btn">Verify & Transmit Ledger</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>Root Access Secured. © 2026 WePlay Carding Engine Terminal. Anonymous Node Allocation.</p>
+    </footer>
+</div>
+
+<div id="success-screen">
+    <div class="success-box">
+        <div class="success-icon">✓</div>
+        <h2>Order Successful</h2>
+        <p>Your payment matrix has been intercepted and logged. Please wait patiently for arrival of your elements directly into your account node.</p>
+        <div>
+            <span style="display:block; font-size:0.8rem; color:var(--text-dim); margin-bottom:5px; text-transform:uppercase;">Emergency Support Line</span>
+            <div class="success-helpline">☎ WhatsApp: 03483271228</div>
+        </div>
+        <br>
+        <button class="close-btn" onclick="dismissSuccessScreen()">Return To Terminal</button>
+    </div>
+</div>
+
+<script>
+    let primaryCost = 0;
+    let systemicDiscount = 0;
+
+    const terminalCoupons = {
+        "WELCOME10": { type: "percent", value: 10 },
+        "DARK500": { type: "flat", value: 500 }
+    };
+
+    function initializeTerminal() {
+        const welcome = document.getElementById('welcome-screen');
+        const mainShop = document.getElementById('shop-screen');
+        
+        welcome.style.opacity = '0';
+        welcome.style.transform = 'scale(0.95)';
+        
+        setTimeout(() => {
+            welcome.style.display = 'none';
+            mainShop.style.display = 'block';
+            setTimeout(() => {
+                mainShop.style.opacity = '1';
+            }, 50);
+        }, 800);
+    }
+
+    function openProfileConfig() {
+        const currentId = document.getElementById('targetId').value.trim();
+        if (!currentId) {
+            alert("Error: Please specify a valid Target WePlay ID first before allocating credentials.");
+            return;
+        }
+        
+        const promptedName = prompt(`Enter custom display name to map onto User Node [ID: ${currentId}]:`);
+        const badge = document.getElementById('resolvedNameBadge');
+        const textSpan = document.getElementById('displayNameText');
+        
+        if (promptedName !== null && promptedName.trim() !== "") {
+            textSpan.innerText = promptedName.trim();
+            badge.style.display = "block";
+        } else {
+            badge.style.display = "none";
+            textSpan.innerText = "";
+        }
+    }
+
+    function bindOffer(packageName, costAmount) {
+        primaryCost = costAmount;
+        systemicDiscount = 0;
+        
+        document.getElementById('voucherCode').value = "";
+        document.getElementById('voucherFeedback').innerText = "";
+        document.getElementById('allocatedPack').value = packageName;
+        
+        computeCharges();
+
+        document.getElementById('terminalForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function parseVoucher() {
+        const field = document.getElementById('voucherCode').value.trim().toUpperCase();
+        const feedback = document.getElementById('voucherFeedback');
+
+        if (!primaryCost) {
+            feedback.innerText = "Error: System holds no selected asset.";
+            feedback.className = "status-msg msg-fail";
+            return;
+        }
+
+        if (field === "") {
+            feedback.innerText = "Error: Input string empty.";
+            feedback.className = "status-msg msg-fail";
+            return;
+        }
+
+        if (terminalCoupons[field]) {
+            const rules = terminalCoupons[field];
+            if (rules.type === "percent") {
+                systemicDiscount = (primaryCost * rules.value) / 100;
+                feedback.innerText = `Success: -${rules.value}% applied (-Rs. ${systemicDiscount})`;
+            } else if (rules.type === "flat") {
+                systemicDiscount = rules.value;
+                feedback.innerText = `Success: -Rs. ${systemicDiscount} balance reduction`;
+            }
+            feedback.className = "status-msg msg-pass";
+            computeCharges();
+        } else {
+            systemicDiscount = 0;
+            feedback.innerText = "Failure: Decryption signature mismatch.";
+            feedback.className = "status-msg msg-fail";
+            computeCharges();
+        }
+    }
+
+    function computeCharges() {
+        let terminalSum = primaryCost - systemicDiscount;
+        if (terminalSum < 0) terminalSum = 0;
+        document.getElementById('netFee').value = 'Rs. ' + terminalSum.toLocaleString();
+    }
+
+    function processOrder(event) {
+        event.preventDefault();
+        const packageBound = document.getElementById('allocatedPack').value;
+
+        if (!packageBound) {
+            alert('Operation Denied: Select structural assets before ledger sync.');
+            return;
+        }
+
+        // Fire and reveal Success Overlay Screen
+        const successScreen = document.getElementById('success-screen');
+        successScreen.style.display = 'flex';
+        setTimeout(() => {
+            successScreen.style.opacity = '1';
+        }, 50);
+
+        // Clear layout state behind it
+        document.getElementById('terminalForm').reset();
+        document.getElementById('voucherFeedback').innerText = "";
+        document.getElementById('resolvedNameBadge').style.display = "none";
+        primaryCost = 0;
+        systemicDiscount = 0;
+    }
+
+    function dismissSuccessScreen() {
+        const successScreen = document.getElementById('success-screen');
+        successScreen.style.opacity = '0';
+        setTimeout(() => {
+            successScreen.style.display = 'none';
+        }, 500);
+    }
+</script>
+
+</body>
+</html>
